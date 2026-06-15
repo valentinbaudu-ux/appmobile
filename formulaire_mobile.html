@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Anomalie Frais — Carrefour</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cyan:   #00C2FF;
+  --red:    #FF4560;
+  --orange: #FF8C00;
+  --green:  #00D084;
+  --purple: #775DD0;
+  --bg:     #04080F;
+  --card:   #0A1020;
+  --card2:  #0D1530;
+  --input:  #0A1020;
+  --border: rgba(255,255,255,0.07);
+  --text:   #C8D8F0;
+  --muted:  #4A6280;
+}
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  padding-bottom: 100px;
+}
+
+/* ── HEADER ── */
+.header {
+  background: linear-gradient(135deg, #0A1020, #0D1740);
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid rgba(0,194,255,0.1);
+  position: sticky; top: 0; z-index: 100;
+  backdrop-filter: blur(20px);
+}
+.header-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:4px; }
+.header-logo { display:flex; align-items:center; gap:10px; }
+.logo-badge {
+  width:36px; height:36px; border-radius:9px;
+  background: linear-gradient(135deg,#0057A8,#003F7E);
+  display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800; color:#fff;
+  box-shadow: 0 4px 12px rgba(0,87,168,0.4);
+}
+.header-title { font-size:15px; font-weight:800; color:#fff; }
+.header-sub   { font-size:10px; color:rgba(255,255,255,0.4); letter-spacing:.3px; }
+
+/* ── PROGRESS ── */
+.progress-bar {
+  height: 3px; background: rgba(255,255,255,0.06);
+  margin: 14px 0 0; border-radius:2px; overflow:hidden;
+}
+.progress-fill {
+  height:100%; background: linear-gradient(90deg, var(--cyan), var(--purple));
+  border-radius:2px; transition: width .4s ease;
+}
+.steps-row {
+  display:flex; justify-content:space-between;
+  margin-top:8px;
+}
+.step-lbl {
+  font-size:9px; font-weight:700; letter-spacing:.5px;
+  text-transform:uppercase; color:var(--muted);
+  transition: color .3s;
+}
+.step-lbl.active { color:var(--cyan); }
+
+/* ── CONTENT ── */
+.content { padding: 20px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+.card-title {
+  font-size: 11px; font-weight:700; color:var(--cyan);
+  letter-spacing:.7px; text-transform:uppercase;
+  margin-bottom:14px; display:flex; align-items:center; gap:7px;
+}
+
+/* ── FORM ── */
+label {
+  display:block; font-size:11px; font-weight:700;
+  color:var(--muted); text-transform:uppercase; letter-spacing:.5px;
+  margin-bottom:6px;
+}
+input, select, textarea {
+  width:100%; background: var(--input);
+  border: 1.5px solid var(--border);
+  border-radius: 10px; padding: 12px 14px;
+  color: var(--text); font-size: 15px;
+  font-family: inherit; outline:none;
+  transition: border-color .2s;
+  -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--cyan); }
+textarea { resize:none; line-height:1.5; }
+.form-group { margin-bottom:14px; }
+select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24'%3E%3Cpath fill='%234A6280' d='M7 10l5 5 5-5z'/%3E%3C/svg%3E"); background-repeat:no-repeat; background-position:right 14px center; padding-right:36px; }
+
+/* ── TYPE GRID ── */
+.type-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.type-btn {
+  padding:12px 10px; border-radius:12px;
+  border: 1.5px solid var(--border);
+  background: var(--card2); cursor:pointer;
+  text-align:center; transition:all .2s;
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+}
+.type-btn.selected {
+  border-color: var(--cyan);
+  background: rgba(0,194,255,0.1);
+  box-shadow: 0 0 12px rgba(0,194,255,0.15);
+}
+.type-btn-icon { font-size:22px; }
+.type-btn-lbl { font-size:11px; font-weight:700; color:var(--text); line-height:1.3; }
+
+/* ── SEV GRID ── */
+.sev-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.sev-btn {
+  padding:14px 8px; border-radius:12px;
+  border:1.5px solid var(--border);
+  background:var(--card2); cursor:pointer;
+  text-align:center; transition:all .2s;
+}
+.sev-btn.s-urgent   { border-color: rgba(255,69,96,.4); background:rgba(255,69,96,.08); }
+.sev-btn.s-modere   { border-color: rgba(255,140,0,.4); background:rgba(255,140,0,.08); }
+.sev-btn.s-normal   { border-color: rgba(0,194,255,.4); background:rgba(0,194,255,.08); }
+.sev-btn.selected { box-shadow:0 0 16px rgba(255,255,255,.1); transform:scale(1.03); }
+.sev-icon  { font-size:24px; margin-bottom:6px; }
+.sev-label { font-size:11px; font-weight:800; }
+.sev-sub   { font-size:9.5px; color:var(--muted); margin-top:2px; }
+
+/* ── STATUT ── */
+.statut-grid { display:flex; flex-direction:column; gap:8px; }
+.statut-btn {
+  padding:12px 14px; border-radius:12px;
+  border:1.5px solid var(--border);
+  background:var(--card2); cursor:pointer;
+  display:flex; align-items:center; gap:12px;
+  transition:all .2s;
+}
+.statut-btn.selected { background:rgba(0,194,255,.08); border-color:var(--cyan); }
+.statut-dot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+.statut-info { flex:1; }
+.statut-label { font-size:13px; font-weight:700; color:#fff; }
+.statut-sub   { font-size:10.5px; color:var(--muted); margin-top:2px; }
+
+/* ── PHOTO ── */
+.photo-zone {
+  border: 2px dashed rgba(0,194,255,0.25);
+  border-radius: 14px; padding: 24px;
+  text-align:center; cursor:pointer;
+  transition: all .2s; background:rgba(0,194,255,0.03);
+  position:relative;
+}
+.photo-zone.has-photo { border-color:var(--green); background:rgba(0,208,132,.04); padding:0; overflow:hidden; border-style:solid; }
+.photo-preview { width:100%; max-height:240px; object-fit:cover; display:block; border-radius:12px; }
+.photo-icon { font-size:36px; margin-bottom:10px; }
+.photo-title  { font-size:14px; font-weight:700; color:#fff; margin-bottom:4px; }
+.photo-sub    { font-size:11.5px; color:var(--muted); }
+.photo-actions {
+  position:absolute; bottom:10px; right:10px;
+  display:flex; gap:6px;
+}
+.photo-action-btn {
+  background:rgba(0,0,0,.7); border:1px solid rgba(255,255,255,.2);
+  border-radius:8px; padding:6px 10px; color:#fff;
+  font-size:11px; font-weight:700; cursor:pointer;
+}
+.upload-status {
+  margin-top:8px; font-size:11.5px; font-weight:600;
+  padding:6px 12px; border-radius:8px; text-align:center;
+  display:none;
+}
+.upload-status.ok      { background:rgba(0,208,132,.1); color:var(--green); display:block; }
+.upload-status.error   { background:rgba(255,69,96,.1);  color:var(--red);   display:block; }
+.upload-status.loading { background:rgba(0,194,255,.1);  color:var(--cyan);  display:block; }
+
+/* ── BUTTONS ── */
+.btn {
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  padding:15px 20px; border-radius:12px;
+  border:none; cursor:pointer; font-family:inherit;
+  font-size:15px; font-weight:700; transition:all .2s;
+  width:100%;
+}
+.btn-cyan    { background:var(--cyan); color:#000; }
+.btn-cyan:hover { background:#00AADE; }
+.btn-cyan:active { transform:scale(.98); }
+.btn-ghost   { background:rgba(255,255,255,.06); color:var(--text); border:1.5px solid var(--border); }
+.btn-disabled { opacity:.4; pointer-events:none; }
+.btn-row { display:flex; gap:10px; }
+.btn-row .btn { flex:1; }
+
+/* ── BOTTOM NAV ── */
+.bottom-nav {
+  position:fixed; bottom:0; left:0; right:0;
+  background:rgba(10,16,32,0.97);
+  backdrop-filter:blur(20px);
+  border-top:1px solid var(--border);
+  padding:12px 20px calc(12px + env(safe-area-inset-bottom));
+  z-index:200;
+}
+
+/* ── SUCCESS ── */
+.success-screen {
+  display:none; flex-direction:column; align-items:center;
+  justify-content:center; min-height:70vh; text-align:center;
+  padding:40px 24px;
+}
+.success-icon {
+  width:80px; height:80px; border-radius:50%;
+  background:rgba(0,208,132,.15); border:2px solid var(--green);
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px; margin-bottom:20px;
+  animation: pop-in .4s cubic-bezier(.4,0,.2,1);
+}
+@keyframes pop-in { from{transform:scale(0)} to{transform:scale(1)} }
+.success-title { font-size:22px; font-weight:800; color:#fff; margin-bottom:8px; }
+.success-sub   { font-size:13.5px; color:var(--muted); margin-bottom:28px; line-height:1.6; }
+.success-ref   { font-size:20px; font-weight:800; color:var(--cyan); margin-bottom:4px; }
+
+/* ── TOAST ── */
+.toast {
+  position:fixed; top:20px; left:50%; transform:translateX(-50%);
+  background:rgba(10,16,32,.97); border:1px solid var(--border);
+  border-radius:12px; padding:12px 18px;
+  font-size:13px; font-weight:600; color:#fff;
+  z-index:9999; white-space:nowrap;
+  animation: toast-in .3s ease;
+  box-shadow:0 8px 30px rgba(0,0,0,.6);
+}
+@keyframes toast-in { from{opacity:0;transform:translateX(-50%) translateY(-10px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+
+/* ── SETTINGS PANEL ── */
+.settings-panel {
+  display:none; position:fixed; inset:0;
+  background:rgba(4,8,15,.9); z-index:500;
+  backdrop-filter:blur(8px);
+}
+.settings-drawer {
+  position:absolute; bottom:0; left:0; right:0;
+  background:var(--card); border-radius:20px 20px 0 0;
+  padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+  animation: slide-up .3s ease;
+}
+@keyframes slide-up { from{transform:translateY(100%)} to{transform:translateY(0)} }
+.settings-handle {
+  width:40px; height:4px; background:rgba(255,255,255,.15);
+  border-radius:2px; margin:0 auto 20px;
+}
+
+/* ── MISC ── */
+.section-divider {
+  text-align:center; font-size:10px; font-weight:700;
+  color:var(--muted); letter-spacing:.8px; text-transform:uppercase;
+  margin:20px 0 14px; display:flex; align-items:center; gap:10px;
+}
+.section-divider::before, .section-divider::after {
+  content:''; flex:1; height:1px; background:var(--border);
+}
+input[type="file"] { display:none; }
+.required { color:var(--red); }
+.info-chip {
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 10px; border-radius:8px;
+  background:rgba(0,194,255,.08); color:var(--cyan);
+  font-size:10.5px; font-weight:700; margin-top:4px;
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="header-logo">
+      <div class="logo-badge">C</div>
+      <div>
+        <div class="header-title">Anomalie Frais</div>
+        <div class="header-sub">CARREFOUR · ENTREPÔT BOURGES</div>
+      </div>
+    </div>
+    <button onclick="openSettings()" style="background:rgba(255,255,255,.06);border:1px solid var(--border);border-radius:10px;padding:8px;color:var(--muted);cursor:pointer;font-size:16px">⚙️</button>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="progress" style="width:25%"></div></div>
+  <div class="steps-row">
+    <span class="step-lbl active" id="lbl-0">Produit</span>
+    <span class="step-lbl" id="lbl-1">Anomalie</span>
+    <span class="step-lbl" id="lbl-2">Photo</span>
+    <span class="step-lbl" id="lbl-3">Envoi</span>
+  </div>
+</div>
+
+<!-- ÉTAPE 0 — PRODUIT -->
+<div class="content" id="step-0">
+  <div class="card">
+    <div class="card-title">📦 Informations produit</div>
+    <div class="form-group">
+      <label>Fournisseur <span class="required">*</span></label>
+      <input type="text" id="m-fourn" placeholder="Ex: NESTLE" autocapitalize="characters">
+    </div>
+    <div class="form-group">
+      <label>Code IFLS <span class="required">*</span></label>
+      <input type="text" id="m-ifls" placeholder="Ex: IFLS12345" autocapitalize="characters" inputmode="text">
+    </div>
+    <div class="form-group">
+      <label>Désignation produit</label>
+      <input type="text" id="m-desig" placeholder="Ex: Yaourt nature 4x125g" autocapitalize="words">
+    </div>
+    <div class="form-group">
+      <label>Email fournisseur</label>
+      <input type="email" id="m-email" placeholder="contact@fournisseur.fr" inputmode="email">
+    </div>
+    <div class="form-group">
+      <label>Responsable</label>
+      <input type="text" id="m-resp" placeholder="Votre prénom" autocapitalize="words">
+    </div>
+  </div>
+</div>
+
+<!-- ÉTAPE 1 — ANOMALIE -->
+<div class="content" id="step-1" style="display:none">
+  <div class="card">
+    <div class="card-title">⚠️ Type d'anomalie</div>
+    <div class="type-grid">
+      <div class="type-btn" onclick="selectType(this,'Ligne blanche sur code barre')">
+        <div class="type-btn-icon">〰️</div>
+        <div class="type-btn-lbl">Ligne blanche sur code barre</div>
+      </div>
+      <div class="type-btn" onclick="selectType(this,'Placement étiquette')">
+        <div class="type-btn-icon">📍</div>
+        <div class="type-btn-lbl">Placement étiquette</div>
+      </div>
+      <div class="type-btn" onclick="selectType(this,'Encodage')">
+        <div class="type-btn-icon">💾</div>
+        <div class="type-btn-lbl">Encodage</div>
+      </div>
+      <div class="type-btn" onclick="selectType(this,'Qualité d\'impression')">
+        <div class="type-btn-icon">🖨️</div>
+        <div class="type-btn-lbl">Qualité d'impression</div>
+      </div>
+    </div>
+    <input type="hidden" id="m-type">
+  </div>
+
+  <div class="card">
+    <div class="card-title">🚨 Gravité</div>
+    <div class="sev-grid">
+      <div class="sev-btn s-urgent" onclick="selectSev(this,'urgent')">
+        <div class="sev-icon">🔴</div>
+        <div class="sev-label" style="color:var(--red)">Urgent</div>
+        <div class="sev-sub">Impact immédiat</div>
+      </div>
+      <div class="sev-btn s-modere" onclick="selectSev(this,'urgence-moderee')">
+        <div class="sev-icon">🟠</div>
+        <div class="sev-label" style="color:var(--orange)">Modéré</div>
+        <div class="sev-sub">À traiter rapidement</div>
+      </div>
+      <div class="sev-btn s-normal" onclick="selectSev(this,'non-urgent')">
+        <div class="sev-icon">🔵</div>
+        <div class="sev-label" style="color:var(--cyan)">Normal</div>
+        <div class="sev-sub">Faible impact</div>
+      </div>
+    </div>
+    <input type="hidden" id="m-sev">
+  </div>
+
+  <div class="card">
+    <div class="card-title">📋 Statut initial</div>
+    <div class="statut-grid">
+      <div class="statut-btn selected" onclick="selectStatut(this,'ouvert')">
+        <div class="statut-dot" style="background:var(--red)"></div>
+        <div class="statut-info">
+          <div class="statut-label">🔴 Ouvert</div>
+          <div class="statut-sub">Anomalie détectée, non traitée</div>
+        </div>
+      </div>
+      <div class="statut-btn" onclick="selectStatut(this,'contact-fournisseur')">
+        <div class="statut-dot" style="background:var(--purple)"></div>
+        <div class="statut-info">
+          <div class="statut-label">🟣 Contact fournisseur</div>
+          <div class="statut-sub">Fournisseur déjà contacté</div>
+        </div>
+      </div>
+      <div class="statut-btn" onclick="selectStatut(this,'controle-reception')">
+        <div class="statut-dot" style="background:#A78BFA"></div>
+        <div class="statut-info">
+          <div class="statut-label">🔍 Contrôle à effectuer</div>
+          <div class="statut-sub">Vérification à la prochaine réception</div>
+        </div>
+      </div>
+    </div>
+    <input type="hidden" id="m-statut" value="ouvert">
+  </div>
+</div>
+
+<!-- ÉTAPE 2 — PHOTO -->
+<div class="content" id="step-2" style="display:none">
+  <div class="card">
+    <div class="card-title">📷 Photo de l'anomalie</div>
+    <div class="photo-zone" id="photo-zone" onclick="document.getElementById('photo-input').click()">
+      <div id="photo-placeholder">
+        <div class="photo-icon">📸</div>
+        <div class="photo-title">Prendre une photo</div>
+        <div class="photo-sub">Touchez pour ouvrir l'appareil photo</div>
+      </div>
+      <img id="photo-preview" class="photo-preview" style="display:none">
+      <div class="photo-actions" id="photo-actions" style="display:none">
+        <div class="photo-action-btn" onclick="event.stopPropagation();document.getElementById('photo-input').click()">🔄 Changer</div>
+        <div class="photo-action-btn" onclick="event.stopPropagation();removePhoto()" style="color:var(--red)">🗑️ Supprimer</div>
+      </div>
+    </div>
+    <input type="file" id="photo-input" accept="image/*" capture="environment" onchange="handlePhoto(this)">
+    <div class="upload-status" id="upload-status"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">💬 Commentaire</div>
+    <textarea id="m-comment" rows="4" placeholder="Décrivez l'anomalie observée, les conditions de découverte…"></textarea>
+  </div>
+</div>
+
+<!-- ÉTAPE 3 — RÉCAP & ENVOI -->
+<div class="content" id="step-3" style="display:none">
+  <div class="card" id="recap-card">
+    <div class="card-title">✅ Récapitulatif</div>
+    <div id="recap-content"></div>
+  </div>
+</div>
+
+<!-- SUCCESS -->
+<div class="success-screen" id="success-screen">
+  <div class="success-icon">✅</div>
+  <div class="success-title">Anomalie enregistrée !</div>
+  <div class="success-ref" id="success-ref">ANO-XXXX</div>
+  <div class="success-sub">L'anomalie a été envoyée vers Google Sheets et sera visible sur le dashboard.</div>
+  <button class="btn btn-cyan" onclick="resetForm()" style="max-width:280px">
+    + Nouvelle anomalie
+  </button>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav" id="bottom-nav">
+  <div class="btn-row">
+    <button class="btn btn-ghost" id="btn-prev" onclick="prevStep()" style="max-width:120px;display:none">← Retour</button>
+    <button class="btn btn-cyan" id="btn-next" onclick="nextStep()">Continuer →</button>
+  </div>
+</div>
+
+<!-- SETTINGS PANEL -->
+<div class="settings-panel" id="settings-panel" onclick="closeSettings()">
+  <div class="settings-drawer" onclick="event.stopPropagation()">
+    <div class="settings-handle"></div>
+    <div style="font-size:16px;font-weight:800;color:#fff;margin-bottom:20px">⚙️ Configuration</div>
+
+    <div class="form-group">
+      <label>URL Apps Script (Google Sheets)</label>
+      <input type="url" id="s-gsurl" placeholder="https://script.google.com/macros/s/…/exec">
+    </div>
+    <div class="form-group">
+      <label>Clé API ImgBB (photos)</label>
+      <input type="text" id="s-imgbb" placeholder="Ex: 8e896fbc1062aec3a98b738d18542684">
+      <div style="font-size:10.5px;color:var(--muted);margin-top:5px">Obtenez votre clé gratuite sur imgbb.com/api</div>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-ghost" onclick="closeSettings()">Annuler</button>
+      <button class="btn btn-cyan" onclick="saveSettings()">💾 Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════
+let gsUrl   = localStorage.getItem('mob_gsUrl')   || '';
+let imgbbKey = localStorage.getItem('mob_imgbbKey') || '8e896fbc1062aec3a98b738d18542684';
+let currentStep = 0;
+let photoBase64 = '';
+let photoUrl    = '';
+let isSending   = false;
+
+// ══════════════════════════════════
+//  NAVIGATION
+// ══════════════════════════════════
+function updateUI() {
+  const steps = ['step-0','step-1','step-2','step-3'];
+  steps.forEach((id,i) => {
+    const el = document.getElementById(id);
+    if(el) el.style.display = i===currentStep ? 'block' : 'none';
+  });
+
+  const pct = [25,50,75,100][currentStep];
+  document.getElementById('progress').style.width = pct+'%';
+
+  ['lbl-0','lbl-1','lbl-2','lbl-3'].forEach((id,i)=>{
+    const el = document.getElementById(id);
+    if(el) el.className = 'step-lbl' + (i<=currentStep?' active':'');
+  });
+
+  const prev = document.getElementById('btn-prev');
+  const next = document.getElementById('btn-next');
+  if(prev) prev.style.display = currentStep>0 ? 'flex' : 'none';
+  if(next) {
+    if(currentStep===3) {
+      next.textContent = '📤 Envoyer l\'anomalie';
+      next.style.background = 'var(--green)';
+      next.style.color = '#000';
+    } else {
+      next.textContent = 'Continuer →';
+      next.style.background = 'var(--cyan)';
+      next.style.color = '#000';
+    }
+  }
+
+  if(currentStep===3) buildRecap();
+}
+
+function nextStep() {
+  if(currentStep===3) { submitForm(); return; }
+  if(!validateStep()) return;
+  currentStep++;
+  updateUI();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function prevStep() {
+  if(currentStep>0) { currentStep--; updateUI(); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+function validateStep() {
+  if(currentStep===0) {
+    if(!document.getElementById('m-fourn').value.trim()) { toast('⚠️ Le fournisseur est requis'); return false; }
+    if(!document.getElementById('m-ifls').value.trim())  { toast('⚠️ Le code IFLS est requis'); return false; }
+  }
+  if(currentStep===1) {
+    if(!document.getElementById('m-type').value) { toast('⚠️ Choisissez un type d\'anomalie'); return false; }
+    if(!document.getElementById('m-sev').value)  { toast('⚠️ Choisissez une gravité'); return false; }
+  }
+  return true;
+}
+
+// ══════════════════════════════════
+//  SÉLECTIONS
+// ══════════════════════════════════
+function selectType(el, val) {
+  document.querySelectorAll('.type-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('m-type').value = val;
+}
+
+function selectSev(el, val) {
+  document.querySelectorAll('.sev-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('m-sev').value = val;
+}
+
+function selectStatut(el, val) {
+  document.querySelectorAll('.statut-btn').forEach(b=>b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('m-statut').value = val;
+}
+
+// ══════════════════════════════════
+//  PHOTO — COMPRESSION + IMGBB
+// ══════════════════════════════════
+function handlePhoto(input) {
+  const file = input.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    compressImage(e.target.result, compressed => {
+      photoBase64 = compressed;
+      photoUrl    = '';
+
+      const preview  = document.getElementById('photo-preview');
+      const zone     = document.getElementById('photo-zone');
+      const actions  = document.getElementById('photo-actions');
+      const placeholder = document.getElementById('photo-placeholder');
+
+      preview.src = compressed;
+      preview.style.display = 'block';
+      zone.classList.add('has-photo');
+      if(actions)     actions.style.display = 'flex';
+      if(placeholder) placeholder.style.display = 'none';
+
+      // Upload ImgBB immédiatement
+      uploadToImgBB(compressed);
+    });
+  };
+  reader.readAsDataURL(file);
+}
+
+function compressImage(dataUrl, callback) {
+  const img = new Image();
+  img.onload = () => {
+    const MAX = 1200;
+    let w = img.width, h = img.height;
+    if(w > MAX || h > MAX) {
+      if(w > h) { h = Math.round(h*MAX/w); w = MAX; }
+      else      { w = Math.round(w*MAX/h); h = MAX; }
+    }
+    const canvas = document.createElement('canvas');
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(img, 0, 0, w, h);
+    let quality = 0.75;
+    let result  = canvas.toDataURL('image/jpeg', quality);
+    // 2ème passe si trop lourd
+    if(result.length > 300000) {
+      quality = 0.5;
+      result  = canvas.toDataURL('image/jpeg', quality);
+    }
+    callback(result);
+  };
+  img.src = dataUrl;
+}
+
+async function uploadToImgBB(base64) {
+  const status = document.getElementById('upload-status');
+  status.textContent = '⏳ Upload de la photo en cours…';
+  status.className   = 'upload-status loading';
+
+  const key = imgbbKey;
+  if(!key) {
+    status.textContent = '⚠️ Clé ImgBB non configurée — photo en local';
+    status.className   = 'upload-status error';
+    return;
+  }
+
+  try {
+    const b64 = base64.includes(',') ? base64.split(',')[1] : base64;
+    const fd  = new FormData();
+    fd.append('key',   key);
+    fd.append('image', b64);
+    fd.append('name', `ANO_${Date.now()}`);
+
+    const res  = await fetch('https://api.imgbb.com/1/upload', {method:'POST', body:fd});
+    const json = await res.json();
+
+    if(json.success && json.data?.url) {
+      photoUrl = json.data.display_url || json.data.url;
+      status.textContent = '✅ Photo uploadée sur ImgBB';
+      status.className   = 'upload-status ok';
+    } else {
+      throw new Error(json.error?.message || 'Upload échoué');
+    }
+  } catch(e) {
+    status.textContent = '⚠️ Upload échoué — photo en local';
+    status.className   = 'upload-status error';
+    console.error('ImgBB error:', e);
+  }
+}
+
+function removePhoto() {
+  photoBase64 = ''; photoUrl = '';
+  document.getElementById('photo-preview').style.display = 'none';
+  document.getElementById('photo-preview').src = '';
+  document.getElementById('photo-zone').classList.remove('has-photo');
+  document.getElementById('photo-placeholder').style.display = 'block';
+  document.getElementById('photo-actions').style.display = 'none';
+  document.getElementById('photo-input').value = '';
+  document.getElementById('upload-status').className = 'upload-status';
+}
+
+// ══════════════════════════════════
+//  RÉCAP
+// ══════════════════════════════════
+function buildRecap() {
+  const sev  = document.getElementById('m-sev').value;
+  const sevLabel = sev==='urgent'?'🔴 Urgent':sev==='urgence-moderee'?'🟠 Urgence modérée':'🔵 Non urgent';
+  const statut   = document.getElementById('m-statut').value;
+  const statLabels = {'ouvert':'🔴 Ouvert','contact-fournisseur':'🟣 Contact fournisseur','controle-reception':'🔍 Contrôle à effectuer'};
+
+  const rows = [
+    ['Fournisseur',  document.getElementById('m-fourn').value],
+    ['Code IFLS',    document.getElementById('m-ifls').value],
+    ['Désignation',  document.getElementById('m-desig').value || '—'],
+    ['Email',        document.getElementById('m-email').value || '—'],
+    ['Type',         document.getElementById('m-type').value],
+    ['Gravité',      sevLabel],
+    ['Statut',       statLabels[statut]||statut],
+    ['Photo',        photoUrl ? '✅ Uploadée sur ImgBB' : photoBase64 ? '📱 En local' : '—'],
+  ];
+
+  document.getElementById('recap-content').innerHTML = rows.map(([k,v])=>`
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border)">
+      <span style="font-size:11.5px;color:var(--muted);font-weight:600;flex-shrink:0;width:110px">${k}</span>
+      <span style="font-size:12.5px;color:#fff;font-weight:700;text-align:right;flex:1">${v}</span>
+    </div>`).join('') +
+    (document.getElementById('m-comment').value ? `
+    <div style="padding:9px 0">
+      <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Commentaire</div>
+      <div style="font-size:12.5px;color:var(--text);line-height:1.5">${document.getElementById('m-comment').value}</div>
+    </div>` : '');
+
+  if(!gsUrl) {
+    document.getElementById('recap-card').innerHTML += `
+      <div style="margin-top:12px;padding:12px;background:rgba(255,140,0,.1);border:1px solid rgba(255,140,0,.3);border-radius:10px;font-size:12px;color:var(--orange)">
+        ⚠️ URL Apps Script non configurée — configurez dans ⚙️ avant d'envoyer.
+      </div>`;
+  }
+}
+
+// ══════════════════════════════════
+//  ENVOI
+// ══════════════════════════════════
+async function submitForm() {
+  if(isSending) return;
+  if(!gsUrl) { toast('⚠️ Configurez l\'URL Apps Script dans ⚙️'); return; }
+
+  isSending = true;
+  const btn = document.getElementById('btn-next');
+  if(btn) { btn.textContent='⏳ Envoi en cours…'; btn.style.opacity='.7'; }
+
+  try {
+    const today = new Date().toISOString().split('T')[0];
+    // Génère un ID local
+    const id = 'MOB-' + Date.now().toString(36).toUpperCase();
+
+    const data = {
+      ID:             id,
+      Date:           today,
+      Fournisseur:    document.getElementById('m-fourn').value.trim().toUpperCase(),
+      IFLS:           document.getElementById('m-ifls').value.trim(),
+      Designation:    document.getElementById('m-desig').value.trim(),
+      Type:           document.getElementById('m-type').value,
+      Severite:       document.getElementById('m-sev').value,
+      Statut:         document.getElementById('m-statut').value,
+      Emails:         document.getElementById('m-email').value.trim(),
+      Responsable:    document.getElementById('m-resp').value.trim(),
+      PhotoUrl:       photoUrl || (photoBase64 ? '[Photo locale non uploadée]' : ''),
+      DateResolution: '',
+      Relances:       '{}',
+      Historique:     JSON.stringify([{date:new Date().toISOString(), texte:'Anomalie créée depuis formulaire mobile'}]),
+      Commentaires:   document.getElementById('m-comment').value ? JSON.stringify([{
+        id:     Date.now(),
+        auteur: document.getElementById('m-resp').value.trim()||'Mobile',
+        texte:  document.getElementById('m-comment').value.trim(),
+        type:   'info',
+        date:   new Date().toISOString()
+      }]) : '[]',
+    };
+
+    const fd = new FormData();
+    fd.append('payload', JSON.stringify({action:'add', data}));
+    const res = await fetch(gsUrl, {method:'POST', body:fd});
+    const txt = await res.text();
+    const json = JSON.parse(txt);
+
+    if(json.success) {
+      // Succès
+      document.getElementById('bottom-nav').style.display = 'none';
+      document.querySelectorAll('.content').forEach(el=>el.style.display='none');
+      const ss = document.getElementById('success-screen');
+      ss.style.display = 'flex';
+      document.getElementById('success-ref').textContent = id;
+    } else {
+      throw new Error(json.error || 'Erreur inconnue');
+    }
+  } catch(e) {
+    toast('❌ Erreur d\'envoi : ' + e.message);
+    console.error(e);
+    if(btn) { btn.textContent='📤 Envoyer l\'anomalie'; btn.style.opacity='1'; }
+  }
+
+  isSending = false;
+}
+
+// ══════════════════════════════════
+//  RESET
+// ══════════════════════════════════
+function resetForm() {
+  currentStep = 0;
+  photoBase64 = ''; photoUrl = '';
+  document.getElementById('m-fourn').value = '';
+  document.getElementById('m-ifls').value  = '';
+  document.getElementById('m-desig').value = '';
+  document.getElementById('m-email').value = '';
+  document.getElementById('m-resp').value  = '';
+  document.getElementById('m-type').value  = '';
+  document.getElementById('m-sev').value   = '';
+  document.getElementById('m-statut').value= 'ouvert';
+  document.getElementById('m-comment').value = '';
+  document.querySelectorAll('.type-btn,.sev-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelectorAll('.statut-btn').forEach(b=>b.classList.remove('selected'));
+  document.querySelector('.statut-btn').classList.add('selected');
+  removePhoto();
+  document.getElementById('success-screen').style.display = 'none';
+  document.getElementById('bottom-nav').style.display = 'block';
+  document.querySelectorAll('.content').forEach(el=>el.style.display='none');
+  document.getElementById('step-0').style.display = 'block';
+  updateUI();
+}
+
+// ══════════════════════════════════
+//  SETTINGS
+// ══════════════════════════════════
+function openSettings() {
+  document.getElementById('s-gsurl').value = gsUrl;
+  document.getElementById('s-imgbb').value = imgbbKey;
+  document.getElementById('settings-panel').style.display = 'block';
+}
+
+function closeSettings() {
+  document.getElementById('settings-panel').style.display = 'none';
+}
+
+function saveSettings() {
+  gsUrl    = document.getElementById('s-gsurl').value.trim();
+  imgbbKey = document.getElementById('s-imgbb').value.trim();
+  localStorage.setItem('mob_gsUrl',    gsUrl);
+  localStorage.setItem('mob_imgbbKey', imgbbKey);
+  closeSettings();
+  toast('✅ Configuration enregistrée');
+}
+
+// ══════════════════════════════════
+//  TOAST
+// ══════════════════════════════════
+function toast(msg) {
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(), 3000);
+}
+
+// Init
+updateUI();
+</script>
+</body>
+</html>
